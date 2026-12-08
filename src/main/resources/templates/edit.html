@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Редактирование статьи')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<div class="container" style="max-width: 720px;">
+    <a th:href="@{/articles/{id}(id=${article.id})}" class="text-decoration-none">&larr; К статье</a>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3">Редактирование метаданных</h1>
+
+            <div class="alert alert-secondary py-2">
+                PDF-файл: <strong th:text="${article.originalFileName}">file.pdf</strong>
+                <span class="text-muted">— замена файла не предусмотрена</span>
+            </div>
+
+            <form th:action="@{/articles/{id}/edit(id=${article.id})}" th:object="${articleForm}" method="post">
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="title">Название</label>
+                    <input class="form-control" id="title" th:field="*{title}"
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="authors">Авторы</label>
+                    <input class="form-control" id="authors" th:field="*{authors}"
+                           th:classappend="${#fields.hasErrors('authors')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('authors')}" th:errors="*{authors}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="publicationYear">Год публикации</label>
+                    <input class="form-control" type="number" id="publicationYear" th:field="*{publicationYear}"
+                           th:classappend="${#fields.hasErrors('publicationYear')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('publicationYear')}" th:errors="*{publicationYear}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="keywords">Ключевые слова</label>
+                    <input class="form-control" id="keywords" th:field="*{keywords}"
+                           th:classappend="${#fields.hasErrors('keywords')} ? 'is-invalid' : ''">
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('keywords')}" th:errors="*{keywords}"></div>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+                <a class="btn btn-outline-secondary" th:href="@{/articles}">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

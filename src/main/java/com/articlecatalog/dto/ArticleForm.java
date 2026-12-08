@@ -1,5 +1,7 @@
 package com.articlecatalog.dto;
 
+import com.articlecatalog.model.Article;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -56,5 +58,15 @@ public class ArticleForm {
 
     public void setKeywords(String keywords) {
         this.keywords = keywords;
+    }
+
+        /** Заполнение формы существующими метаданными статьи. */
+    public static ArticleForm from(Article article) {
+        ArticleForm form = new ArticleForm();
+        form.setTitle(article.getTitle());
+        form.setAuthors(article.getAuthors());
+        form.setPublicationYear(article.getPublicationYear());
+        form.setKeywords(article.getKeywords());
+        return form;
     }
 }

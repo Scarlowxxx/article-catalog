@@ -36,6 +36,14 @@
             <td class="text-end text-nowrap">
                 <a class="btn btn-sm btn-outline-primary" th:href="@{/articles/{id}(id=${article.id})}">Просмотр</a>
                 <a class="btn btn-sm btn-outline-secondary" th:href="@{/articles/{id}/download(id=${article.id})}">Скачать</a>
+
+                <span th:if="${article.isOwnedBy(currentUserId) or currentUser.admin}">
+                    <a class="btn btn-sm btn-outline-warning" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
+                    <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Удалить статью и её PDF-файл?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                    </form>
+                </span>
             </td>
         </tr>
         </tbody>

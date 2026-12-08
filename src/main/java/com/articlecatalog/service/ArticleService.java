@@ -76,4 +76,37 @@ public class ArticleService {
             throw e;
         }
     }
+
+        /** Статья для изменения: только владелец или администратор (п. 3.4, 3.7 ТЗ). */
+    @Transactional(readOnly = true)
+    public Article getForEdit(Long id, AppUserPrincipal user) {
+        Article article = articleRepository.findWithOwnerById(id)
+                .orElseThrow(() -> new ArticleNotFoundException(id));
+        if (!accessService.canModify(article, user)) {
+            throw new AccessDeniedException("Изменять и удалять можно только собственные статьи");
+        }
+        return article;
+    }
+
+    /** Изменение метаданных. PDF-файл не заменяется (п. 3.4 ТЗ). */
+    @Transactional
+    public Article update(Long id, ArticleForm form, AppUserPrincipal principal) {
+        Article article = getForEdit(id, principal);
+        if (form.getPublicationYear() == null) {
+            throw new IllegalArgumentException("Год публикации — обязательное поле");
+        }
+        article.updateMetadata(form.getTitle(), form.getAuthors(),
+                form.getPublicationYear(), form.getKeywords());
+        // сущность под управлением JPA — изменения уйдут в БД при коммите транзакции
+        return article;
+    }
+
+    /** Удаление записи и PDF-файла (п. 3.5 ТЗ). */
+    @Transactional
+    public void delete(Long id, AppUserPrincipal principal) {
+        Article article = getForEdit(id, principal);
+        articleRepository.delete(article);
+        articleRepository.flush();               // если БД откажет — файл останется целым
+        fileStorageService.delete(article.getStoredFileName());
+    }
 }
