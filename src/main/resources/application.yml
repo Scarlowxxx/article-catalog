@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: article-catalog
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/articles_db
+    username: articles_user
+    password: articles_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none          
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 35MB
+
+  thymeleaf:
+    cache: false
+
+app:
+  upload-dir: ./uploads
