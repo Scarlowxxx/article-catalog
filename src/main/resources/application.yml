@@ -1,5 +1,10 @@
 server:
   port: 8080
+  servlet:
+    session:
+      cookie:
+        name: ARTICLE_SESSION
+        http-only: true
 
 spring:
   application:
@@ -13,7 +18,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none          
+      ddl-auto: none
     open-in-view: false
     show-sql: true
     properties:
@@ -34,3 +39,7 @@ spring:
 
 app:
   upload-dir: ./uploads
+  remember-me-key: article-catalog-remember-me-key
+  admin:
+    login: ${APP_ADMIN_LOGIN:admin}
+    password: ${APP_ADMIN_PASSWORD:admin12345}
