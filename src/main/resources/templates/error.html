@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Ошибка')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+
+<div class="container" style="max-width: 640px;">
+    <div class="card border-danger shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 text-danger mb-3">
+                <span th:text="${status}">500</span> — <span th:text="${error}">Ошибка</span>
+            </h1>
+            <p class="mb-4" th:text="${message} ?: 'Произошла непредвиденная ошибка'">Описание</p>
+            <a class="btn btn-primary" th:href="@{/articles}">К каталогу</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
