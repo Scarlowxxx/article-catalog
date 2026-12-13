@@ -1,48 +1,61 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head('Все статьи')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/common :: navbar}"></nav>
-<div th:replace="~{fragments/common :: flash}"></div>
+<body>
+<div th:replace="~{fragments/common :: bg}"></div>
+<div class="shell">
+    <nav th:replace="~{fragments/common :: navbar}"></nav>
+    <div th:replace="~{fragments/common :: flash}"></div>
 
-<div class="container">
-    <a th:href="@{/admin}" class="text-decoration-none">&larr; Админ-панель</a>
-    <h1 class="h4 mt-2 mb-3">Все статьи каталога</h1>
+    <main class="container page">
+        <a class="backlink" th:href="@{/admin}">&larr; Админ-панель</a>
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Модерация каталога</div>
+                <h1>Все статьи</h1>
+            </div>
+            <span class="spacer"></span>
+            <span class="counter">Всего: <strong th:text="${#lists.size(articles)}">0</strong></span>
+        </div>
 
-    <div class="alert alert-info" th:if="${#lists.isEmpty(articles)}">Статей пока нет.</div>
+        <div class="glass empty enter" th:if="${#lists.isEmpty(articles)}">
+            <h3>Статей пока нет</h3>
+        </div>
 
-    <table class="table table-striped bg-white align-middle" th:unless="${#lists.isEmpty(articles)}">
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Год</th>
-            <th>Владелец</th>
-            <th>Режим</th>
-            <th class="text-end">Действия</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="article : ${articles}">
-            <td th:text="${article.id}"></td>
-            <td th:text="${article.title}"></td>
-            <td th:text="${article.publicationYear}"></td>
-            <td th:text="${article.owner.login}"></td>
-            <td>
-                <span class="badge bg-success" th:if="${article.isPublic()}">публичная</span>
-                <span class="badge bg-secondary" th:unless="${article.isPublic()}">приватная</span>
-            </td>
-            <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-primary" th:href="@{/articles/{id}(id=${article.id})}">Просмотр</a>
-                <a class="btn btn-sm btn-outline-warning" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
-                <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" class="d-inline"
-                      onsubmit="return confirm('Удалить статью и её PDF-файл?');">
-                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+        <div class="glass enter" th:unless="${#lists.isEmpty(articles)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>ID</th><th>Название</th><th>Год</th><th>Владелец</th>
+                        <th>Режим</th><th class="right">Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="article : ${articles}">
+                        <td class="mono dim" th:text="${article.id}">1</td>
+                        <td th:text="${article.title}">Название</td>
+                        <td class="mono" th:text="${article.publicationYear}">2024</td>
+                        <td th:text="${article.owner.login}">owner</td>
+                        <td>
+                            <span class="badge badge--ok" th:if="${article.isPublic()}">публичная</span>
+                            <span class="badge badge--private" th:unless="${article.isPublic()}">приватная</span>
+                        </td>
+                        <td class="right nowrap">
+                            <a class="btn btn--sm btn--accent" th:href="@{/articles/{id}(id=${article.id})}">Открыть</a>
+                            <a class="btn btn--sm btn--warn" th:href="@{/articles/{id}/edit(id=${article.id})}">Изменить</a>
+                            <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post"
+                                  style="display:inline; margin:0"
+                                  onsubmit="return confirm('Удалить статью и её PDF-файл?');">
+                                <button class="btn btn--sm btn--danger" type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 </div>
 </body>
 </html>

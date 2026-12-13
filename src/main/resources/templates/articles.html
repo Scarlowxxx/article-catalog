@@ -1,100 +1,149 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('Каталог статей')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/common :: navbar}"></nav>
-<div th:replace="~{fragments/common :: flash}"></div>
+<head th:replace="~{fragments/common :: head('Каталог')}"></head>
+<body>
+<div th:replace="~{fragments/common :: bg}"></div>
+<div class="shell">
+    <nav th:replace="~{fragments/common :: navbar}"></nav>
+    <div th:replace="~{fragments/common :: flash}"></div>
 
-<div class="container">
-    <h1 class="h4 mb-3">Каталог статей</h1>
+    <main class="container page">
+        <div class="page-head">
+            <div>
+                <h1>Каталог <span class="gradient-text">статей</span></h1>
+            </div>
+        </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <form th:action="@{/articles/search}" th:object="${searchForm}" method="get" class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label" for="title">Название</label>
-                    <input class="form-control" th:field="*{title}" placeholder="часть названия">
+        <section class="glass sheen search enter">
+            <div class="search__head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <h3>Поиск по каталогу</h3>
+            </div>
+
+            <form th:action="@{/articles/search}" th:object="${searchForm}" method="get" class="form-grid">
+                <div class="field col-3">
+                    <label class="label" for="title">Название</label>
+                    <input class="input" th:field="*{title}" placeholder="часть названия">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label" for="authors">Авторы</label>
-                    <input class="form-control" th:field="*{authors}" placeholder="фамилия автора">
+                <div class="field col-3">
+                    <label class="label" for="authors">Авторы</label>
+                    <input class="input" th:field="*{authors}" placeholder="фамилия автора">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label" for="keywords">Ключевые слова</label>
-                    <input class="form-control" th:field="*{keywords}" placeholder="часть ключевого слова">
+                <div class="field col-2">
+                    <label class="label" for="keywords">Ключевые слова</label>
+                    <input class="input" th:field="*{keywords}" placeholder="часть слова">
                 </div>
-                <div class="col-md-1">
-                    <label class="form-label" for="publicationYear">Год</label>
-                    <input class="form-control" type="number" th:field="*{publicationYear}">
+                <div class="field col-2">
+                    <label class="label" for="publicationYear">Год</label>
+                    <input class="input mono" type="number" th:field="*{publicationYear}" placeholder="2024">
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label" for="fullTextQuery">Текст PDF</label>
-                    <input class="form-control" th:field="*{fullTextQuery}" placeholder="слово из текста">
+                <div class="field col-2">
+                    <label class="label" for="fullTextQuery">Текст PDF</label>
+                    <input class="input" th:field="*{fullTextQuery}" placeholder="слово из текста">
                 </div>
-                <div class="col-12">
-                    <button class="btn btn-primary" type="submit">Найти</button>
-                    <a class="btn btn-outline-secondary" th:href="@{/articles}">Сбросить</a>
-                    <span class="text-muted small ms-2">
-                        «Текст PDF» ищет по полному тексту статей, извлечённому из файлов
-                    </span>
+                <div class="col-12 form-actions" style="margin-top:4px">
+                    <button class="btn btn--primary" type="submit">Найти</button>
+                    <a class="btn" th:href="@{/articles}">Сбросить</a>
+                    <span class="hint">Поле «Текст PDF» ищет по содержимому документов с учётом морфологии</span>
                 </div>
             </form>
+        </section>
+
+        <div class="toolbar">
+            <span class="counter" th:if="${searchActive}">
+                Найдено: <strong th:text="${#lists.size(articles)}">0</strong>
+            </span>
+            <span class="counter" th:unless="${searchActive}">
+                Всего статей: <strong th:text="${#lists.size(articles)}">0</strong>
+            </span>
+            <span class="spacer"></span>
+            <span class="badge badge--mine">моя статья</span>
+            <span class="badge badge--foreign">чужая статья</span>
         </div>
-    </div>
 
-    <p class="text-muted" th:if="${searchActive}">
-        Результаты поиска: <strong th:text="${#lists.size(articles)}">0</strong>
-    </p>
-    <p class="text-muted" th:unless="${searchActive}">
-        Всего статей: <strong th:text="${#lists.size(articles)}">0</strong>
-    </p>
+        <div class="glass empty enter" th:if="${#lists.isEmpty(articles) and searchActive}">
+            <div class="empty__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+                </svg>
+            </div>
+            <h3>Ничего не найдено</h3>
+            <p class="muted" style="margin-top:8px">Попробуйте смягчить условия поиска.</p>
+            <div style="margin-top:18px"><a class="btn btn--accent" th:href="@{/articles}">Показать все статьи</a></div>
+        </div>
 
-    <div class="alert alert-info" th:if="${#lists.isEmpty(articles) and searchActive}">
-        По заданным условиям ничего не найдено. Попробуйте смягчить фильтры.
-    </div>
-    <div class="alert alert-info" th:if="${#lists.isEmpty(articles) and !searchActive}">
-        Статей пока нет. Нажмите «Загрузить статью», чтобы добавить первую.
-    </div>
+        <div class="glass empty enter" th:if="${#lists.isEmpty(articles) and !searchActive}">
+            <div class="empty__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>
+                </svg>
+            </div>
+            <h3>Каталог пока пуст</h3>
+            <p class="muted" style="margin-top:8px">Загрузите первую статью — текст PDF проиндексируется автоматически.</p>
+            <div style="margin-top:18px"><a class="btn btn--primary" th:href="@{/articles/new}">Загрузить статью</a></div>
+        </div>
 
-    <table class="table table-striped bg-white align-middle" th:unless="${#lists.isEmpty(articles)}">
-        <thead>
-        <tr>
-            <th>Название</th>
-            <th>Авторы</th>
-            <th>Год</th>
-            <th>Ключевые слова</th>
-            <th>Владелец</th>
-            <th class="text-end">Действия</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="article : ${articles}">
-            <td>
-                <span th:text="${article.title}"></span>
-                <span class="badge bg-secondary ms-1" th:unless="${article.isPublic()}">приватная</span>
-            </td>
-            <td th:text="${article.authors}"></td>
-            <td th:text="${article.publicationYear}"></td>
-            <td th:text="${article.keywords}"></td>
-            <td>
-                <span th:text="${article.owner.login}"></span>
-                <span class="badge bg-primary ms-1" th:if="${article.isOwnedBy(currentUserId)}">ваша</span>
-            </td>
-            <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-primary" th:href="@{/articles/{id}(id=${article.id})}">Просмотр</a>
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{/articles/{id}/download(id=${article.id})}">Скачать</a>
+        <div class="catalog" th:unless="${#lists.isEmpty(articles)}">
+            <article class="glass sheen article-card"
+                     th:each="article, it : ${articles}"
+                     th:style="'animation-delay:' + ${(it.index % 12) * 45} + 'ms'">
 
-                <span th:if="${article.isOwnedBy(currentUserId) or currentUser.admin}">
-                    <a class="btn btn-sm btn-outline-warning" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
-                    <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" class="d-inline"
-                          onsubmit="return confirm('Удалить статью и её PDF-файл?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
-                    </form>
-                </span>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                <div class="article-card__top">
+                    <span class="doc-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>
+                        </svg>
+                    </span>
+                    <div style="min-width:0">
+                        <div class="article-card__title" th:text="${article.title}">Название</div>
+                        <div class="article-card__badges">
+                            <span class="badge badge--mine" th:if="${article.isOwnedBy(currentUserId)}">моя статья</span>
+                            <span class="badge badge--foreign" th:unless="${article.isOwnedBy(currentUserId)}">чужая статья</span>
+                            <span class="badge badge--private" th:unless="${article.isPublic()}">приватная</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meta">
+                    <span class="meta__label">Авторы</span>
+                    <span class="meta__value" th:text="${article.authors}">Авторы</span>
+
+                    <span class="meta__label">Год</span>
+                    <span class="meta__value mono" th:text="${article.publicationYear}">2024</span>
+
+                    <span class="meta__label">Владелец</span>
+                    <span class="meta__value" th:text="${article.owner.login}">owner</span>
+
+                    <span class="meta__label">Ключевые</span>
+                    <span class="meta__value">
+                        <span class="chips">
+                            <span class="chip" th:each="kw, ks : ${#strings.arraySplit(article.keywords, ',')}"
+                                  th:if="${ks.index < 4}" th:text="${#strings.trim(kw)}">tag</span>
+                        </span>
+                    </span>
+                </div>
+
+                <div class="card-actions">
+                    <a class="btn btn--sm btn--accent" th:href="@{/articles/{id}(id=${article.id})}">Открыть</a>
+                    <a class="btn btn--sm" th:href="@{/articles/{id}/download(id=${article.id})}">Скачать</a>
+
+                    <th:block th:if="${article.isOwnedBy(currentUserId) or currentUser.admin}">
+                        <a class="btn btn--sm btn--warn" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
+                        <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" style="margin:0"
+                              onsubmit="return confirm('Удалить статью и её PDF-файл?');">
+                            <button class="btn btn--sm btn--danger" type="submit">Удалить</button>
+                        </form>
+                    </th:block>
+
+                    <span class="readonly-note" th:unless="${article.isOwnedBy(currentUserId) or currentUser.admin}">
+                        только просмотр
+                    </span>
+                </div>
+            </article>
+        </div>
+    </main>
 </div>
 </body>
 </html>

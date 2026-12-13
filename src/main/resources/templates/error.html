@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head('Ошибка')}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/common :: navbar}"></nav>
+<body>
+<div th:replace="~{fragments/common :: bg}"></div>
+<div class="shell">
+    <nav th:replace="~{fragments/common :: navbar}"></nav>
 
-<div class="container" style="max-width: 640px;">
-    <div class="card border-danger shadow-sm">
-        <div class="card-body p-4">
-            <h1 class="h4 text-danger mb-3">
-                <span th:text="${status}">500</span> — <span th:text="${error}">Ошибка</span>
-            </h1>
-            <p class="mb-4" th:text="${message} ?: 'Произошла непредвиденная ошибка'">Описание</p>
-            <a class="btn btn-primary" th:href="@{/articles}">К каталогу</a>
-        </div>
-    </div>
+    <main class="container container--narrow page">
+        <section class="glass sheen error-hero enter">
+            <div class="error-code" th:text="${status} ?: 500">500</div>
+            <h2 style="margin-top:10px" th:text="${error} ?: 'Ошибка'">Ошибка</h2>
+            <p class="muted" style="margin-top:12px" th:text="${message} ?: 'Произошла непредвиденная ошибка'">Описание</p>
+            <div class="form-actions" style="justify-content:center">
+                <a class="btn btn--primary" th:href="@{/articles}">К каталогу</a>
+                <a class="btn" th:href="@{/login}">На страницу входа</a>
+            </div>
+        </section>
+    </main>
 </div>
 </body>
 </html>

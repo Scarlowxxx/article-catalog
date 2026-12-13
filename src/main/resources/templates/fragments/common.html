@@ -3,31 +3,71 @@
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${pageTitle}">Каталог статей</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <meta name="color-scheme" content="dark">
+    <title th:text="${pageTitle} + ' · Каталог статей'">Каталог статей</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c5cff'/%3E%3Cpath d='M10 8h9l5 5v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 
-<nav th:fragment="navbar" class="navbar navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" th:href="@{/articles}">Каталог статей</a>
-        <div class="d-flex align-items-center gap-2" th:if="${currentUser != null}">
-            <a class="btn btn-outline-warning btn-sm" th:if="${currentUser.admin}" th:href="@{/admin}">Админ</a>
-            <a class="btn btn-success btn-sm" th:href="@{/articles/new}">Загрузить статью</a>
-            <span class="text-white-50">
-                <strong class="text-white" th:text="${currentUser.login}">login</strong>
-                <span class="badge bg-warning text-dark ms-1" th:if="${currentUser.admin}">ADMIN</span>
+<div th:fragment="bg" class="app-bg" aria-hidden="true">
+    <div class="blob blob--1"></div>
+    <div class="blob blob--2"></div>
+    <div class="blob blob--3"></div>
+    <div class="app-grid"></div>
+    <div class="app-grain"></div>
+</div>
+
+<nav th:fragment="navbar" class="nav">
+    <div class="container nav__inner">
+        <a class="brand" th:href="@{/articles}">
+            <span class="brand__mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 3v5h5"/>
+                </svg>
             </span>
-            <form th:action="@{/logout}" method="post" class="m-0">
-                <button class="btn btn-outline-light btn-sm" type="submit">Выйти</button>
+            <span>
+                Каталог статей
+                <span class="brand__sub" style="display:block">Article Catalog</span>
+            </span>
+        </a>
+
+        <div class="nav__actions" th:if="${currentUser != null}">
+            <a class="btn btn--sm btn--warn" th:if="${currentUser.admin}" th:href="@{/admin}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>
+                </svg>
+                Админ
+            </a>
+            <a class="btn btn--sm btn--primary" th:href="@{/articles/new}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Загрузить
+            </a>
+            <span class="userchip">
+                <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(currentUser.login, 0, 1))}">N</span>
+                <span th:text="${currentUser.login}">login</span>
+                <span class="badge badge--admin" th:if="${currentUser.admin}">ADMIN</span>
+            </span>
+            <form th:action="@{/logout}" method="post" style="margin:0">
+                <button class="btn btn--sm" type="submit">Выйти</button>
             </form>
         </div>
     </div>
 </nav>
 
-<div th:fragment="flash" class="container">
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<div th:fragment="flash" class="container" style="margin-top:18px">
+    <div th:if="${successMessage}" class="alert alert--success" data-autodismiss style="margin-bottom:12px">
+        <div class="alert__body" th:text="${successMessage}"></div>
+        <button class="alert__close" type="button" data-close aria-label="Закрыть">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert--danger" data-autodismiss style="margin-bottom:12px">
+        <div class="alert__body" th:text="${errorMessage}"></div>
+        <button class="alert__close" type="button" data-close aria-label="Закрыть">&times;</button>
+    </div>
 </div>
 
 </body>

@@ -1,100 +1,119 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/common :: head(${article.title})}"></head>
-<body class="bg-light">
-<nav th:replace="~{fragments/common :: navbar}"></nav>
-<div th:replace="~{fragments/common :: flash}"></div>
+<body>
+<div th:replace="~{fragments/common :: bg}"></div>
+<div class="shell">
+    <nav th:replace="~{fragments/common :: navbar}"></nav>
+    <div th:replace="~{fragments/common :: flash}"></div>
 
-<div class="container" style="max-width: 760px;">
-    <a th:href="@{/articles}" class="text-decoration-none">&larr; К каталогу</a>
+    <main class="container container--narrow page">
+        <a class="backlink" th:href="@{/articles}">&larr; К каталогу</a>
 
-    <div class="card shadow-sm mt-3">
-        <div class="card-body p-4">
-            <h1 class="h4 mb-1">
-                <span th:text="${article.title}">Название</span>
-                <span class="badge bg-secondary align-middle" th:unless="${article.isPublic()}">приватная</span>
-            </h1>
-            <div class="text-muted mb-3" th:text="${article.authors}">Авторы</div>
+        <section class="glass sheen hero enter">
+            <div class="article-card__badges" style="margin-bottom:12px">
+                <span class="badge badge--mine" th:if="${isOwner}">ваша статья</span>
+                <span class="badge badge--foreign" th:unless="${isOwner}">чужая статья</span>
+                <span class="badge badge--private" th:unless="${article.isPublic()}">приватная</span>
+                <span class="badge" th:if="${article.isPublic()}">публичная</span>
+            </div>
 
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Год публикации</dt>
-                <dd class="col-sm-9" th:text="${article.publicationYear}">2024</dd>
+            <h1 class="hero__title" th:text="${article.title}">Название</h1>
+            <p class="hero__authors" th:text="${article.authors}">Авторы</p>
 
-                <dt class="col-sm-3">Ключевые слова</dt>
-                <dd class="col-sm-9" th:text="${article.keywords}">ключевые слова</dd>
+            <dl class="dl">
+                <dt>Год публикации</dt>
+                <dd class="mono" th:text="${article.publicationYear}">2024</dd>
 
-                <dt class="col-sm-3">Владелец</dt>
-                <dd class="col-sm-9">
-                    <span th:text="${article.owner.login}">owner</span>
-                    <span class="badge bg-primary ms-1" th:if="${isOwner}">ваша статья</span>
+                <dt>Ключевые слова</dt>
+                <dd>
+                    <span class="chips">
+                        <span class="chip" th:each="kw : ${#strings.arraySplit(article.keywords, ',')}"
+                              th:text="${#strings.trim(kw)}">tag</span>
+                    </span>
                 </dd>
 
-                <dt class="col-sm-3">Файл</dt>
-                <dd class="col-sm-9">
-                    <span th:text="${article.originalFileName}">file.pdf</span>
-                    <span class="text-muted" th:text="'(' + ${#numbers.formatDecimal(article.fileSize / 1024.0, 1, 1)} + ' КБ)'"></span>
+                <dt>Владелец</dt>
+                <dd th:text="${article.owner.login}">owner</dd>
+
+                <dt>Файл</dt>
+                <dd>
+                    <span class="mono" th:text="${article.originalFileName}">file.pdf</span>
+                    <span class="dim" th:text="' · ' + ${#numbers.formatDecimal(article.fileSize / 1024.0, 1, 1)} + ' КБ'"></span>
+                </dd>
+
+                <dt>Полный текст</dt>
+                <dd>
+                    <span class="badge badge--ok" th:if="${article.contentText != null}">проиндексирован</span>
+                    <span class="badge" th:if="${article.contentText == null}">без текстового слоя</span>
                 </dd>
             </dl>
 
-            <hr>
-            <div class="d-flex gap-2 align-items-center">
-                <a class="btn btn-primary" th:href="@{/articles/{id}/download(id=${article.id})}">Скачать PDF</a>
+            <hr class="divider">
 
-                <span th:if="${isOwner or currentUser.admin}" class="d-flex gap-2 align-items-center">
-                    <a class="btn btn-outline-warning" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
-                    <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" class="m-0"
+            <div class="form-actions" style="margin-top:0">
+                <a class="btn btn--primary" th:href="@{/articles/{id}/download(id=${article.id})}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>
+                    </svg>
+                    Скачать PDF
+                </a>
+
+                <th:block th:if="${isOwner or currentUser.admin}">
+                    <a class="btn btn--warn" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
+                    <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" style="margin:0"
                           onsubmit="return confirm('Удалить статью и её PDF-файл?');">
-                        <button class="btn btn-outline-danger" type="submit">Удалить</button>
+                        <button class="btn btn--danger" type="submit">Удалить</button>
                     </form>
+                </th:block>
+
+                <span class="readonly-note" th:unless="${isOwner or currentUser.admin}">
+                    Чужая статья доступна только для просмотра и скачивания
                 </span>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Управление доступом: только владельцу и администратору -->
-    <div class="card shadow-sm mt-3" th:if="${canManageAccess}">
-        <div class="card-body p-4">
-            <h2 class="h6 mb-3">Доступ к статье</h2>
+        <section class="glass sheen panel enter" style="margin-top:18px; animation-delay:.08s" th:if="${canManageAccess}">
+            <h3 style="margin-bottom:14px">Доступ к статье</h3>
 
-            <form th:action="@{/articles/{id}/visibility(id=${article.id})}" method="post"
-                  class="d-flex gap-2 align-items-center mb-3">
-                <select class="form-select form-select-sm" name="isPublic" style="max-width: 320px;">
+            <form th:action="@{/articles/{id}/visibility(id=${article.id})}" method="post" class="inline-form">
+                <select class="select" name="isPublic" style="max-width:330px">
                     <option value="true" th:selected="${article.isPublic()}">Публичная — видна всем</option>
                     <option value="false" th:selected="${!article.isPublic()}">Приватная — только по приглашению</option>
                 </select>
-                <button class="btn btn-sm btn-primary" type="submit">Сохранить</button>
+                <button class="btn btn--sm btn--primary" type="submit">Сохранить</button>
             </form>
 
-            <hr>
-            <h3 class="h6">Персональный доступ</h3>
-            <p class="text-muted small">
-                Пригодится для приватной статьи: перечисленные пользователи смогут её просматривать и скачивать,
-                но не редактировать и не удалять.
+            <hr class="divider">
+
+            <h3 style="margin-bottom:6px">Персональный доступ</h3>
+            <p class="hint" style="margin-bottom:14px">
+                Приглашённые пользователи смогут просматривать и скачивать приватную статью,
+                но не редактировать и не удалять её.
             </p>
 
-            <p class="text-muted mb-2" th:if="${article.sharedWith.isEmpty()}">
+            <p class="muted" th:if="${article.sharedWith.isEmpty()}" style="margin-bottom:14px">
                 Доступ пока никому не открыт.
             </p>
 
-            <ul class="list-group mb-3" th:unless="${article.sharedWith.isEmpty()}">
-                <li class="list-group-item d-flex justify-content-between align-items-center"
-                    th:each="u : ${article.sharedWith}">
+            <ul class="share-list" th:unless="${article.sharedWith.isEmpty()}">
+                <li class="share-item" th:each="u : ${article.sharedWith}">
+                    <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(u.login, 0, 1))}">U</span>
                     <span th:text="${u.login}">login</span>
+                    <span class="spacer"></span>
                     <form th:action="@{/articles/{id}/shares/{userId}/delete(id=${article.id}, userId=${u.id})}"
-                          method="post" class="m-0">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Отозвать</button>
+                          method="post" style="margin:0">
+                        <button class="btn btn--sm btn--danger" type="submit">Отозвать</button>
                     </form>
                 </li>
             </ul>
 
-            <form th:action="@{/articles/{id}/shares(id=${article.id})}" method="post"
-                  class="d-flex gap-2 align-items-center">
-                <input class="form-control form-control-sm" name="login" style="max-width: 260px;"
-                       placeholder="логин пользователя" required>
-                <button class="btn btn-sm btn-outline-primary" type="submit">Открыть доступ</button>
+            <form th:action="@{/articles/{id}/shares(id=${article.id})}" method="post" class="inline-form">
+                <input class="input" name="login" style="max-width:260px" placeholder="логин пользователя" required>
+                <button class="btn btn--sm btn--accent" type="submit">Открыть доступ</button>
             </form>
-        </div>
-    </div>
+        </section>
+    </main>
 </div>
 </body>
 </html>
