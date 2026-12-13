@@ -11,7 +11,7 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <form th:action="@{/articles/search}" th:object="${searchForm}" method="get" class="row g-3 align-items-end">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label" for="title">Название</label>
                     <input class="form-control" th:field="*{title}" placeholder="часть названия">
                 </div>
@@ -23,13 +23,20 @@
                     <label class="form-label" for="keywords">Ключевые слова</label>
                     <input class="form-control" th:field="*{keywords}" placeholder="часть ключевого слова">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label class="form-label" for="publicationYear">Год</label>
-                    <input class="form-control" type="number" th:field="*{publicationYear}" placeholder="2024">
+                    <input class="form-control" type="number" th:field="*{publicationYear}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="fullTextQuery">Текст PDF</label>
+                    <input class="form-control" th:field="*{fullTextQuery}" placeholder="слово из текста">
                 </div>
                 <div class="col-12">
                     <button class="btn btn-primary" type="submit">Найти</button>
                     <a class="btn btn-outline-secondary" th:href="@{/articles}">Сбросить</a>
+                    <span class="text-muted small ms-2">
+                        «Текст PDF» ищет по полному тексту статей, извлечённому из файлов
+                    </span>
                 </div>
             </form>
         </div>

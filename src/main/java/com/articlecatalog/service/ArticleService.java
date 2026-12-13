@@ -19,6 +19,8 @@ import com.articlecatalog.dto.ArticleSearchCriteria;
 import com.articlecatalog.dto.ArticleSearchForm;
 import com.articlecatalog.repository.ArticleSpecifications;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
 import com.articlecatalog.exception.UserNotFoundException;
 
 import java.util.List;
@@ -30,15 +32,18 @@ public class ArticleService {
     private final UserRepository userRepository;
     private final ArticleAccessService accessService;
     private final FileStorageService fileStorageService;
+    private final PdfTextExtractorService pdfTextExtractorService;
 
     public ArticleService(ArticleRepository articleRepository,
                           UserRepository userRepository,
                           ArticleAccessService accessService,
-                          FileStorageService fileStorageService) {
+                          FileStorageService fileStorageService,
+                          PdfTextExtractorService pdfTextExtractorService) {
         this.articleRepository = articleRepository;
         this.userRepository = userRepository;
         this.accessService = accessService;
         this.fileStorageService = fileStorageService;
+        this.pdfTextExtractorService = pdfTextExtractorService;
     }
 
         /** Каталог без фильтров — тот же поиск, но с пустыми условиями. */
@@ -47,7 +52,7 @@ public class ArticleService {
         return search(new ArticleSearchForm(), user);
     }
 
-    /** Поиск по названию, авторам, ключевым словам и году (п. 3.6 ТЗ). */
+    /** Поиск по метаданным + полнотекстовый поиск внутри PDF (п. 3.6, п. 11.1-7 ТЗ). */
     @Transactional(readOnly = true)
     public List<Article> search(ArticleSearchForm form, AppUserPrincipal user) {
         ArticleSearchCriteria criteria = new ArticleSearchCriteria(
@@ -58,9 +63,18 @@ public class ArticleService {
                 user == null ? null : user.getId(),
                 user != null && user.isAdmin());
 
-        return articleRepository.findAll(
-                ArticleSpecifications.search(criteria),
-                Sort.by(Sort.Direction.DESC, "id"));
+        Specification<Article> spec = ArticleSpecifications.search(criteria);
+
+        String fullText = form.getFullTextQuery();
+        if (fullText != null && !fullText.isBlank()) {
+            List<Long> matchedIds = articleRepository.findIdsByFullText(fullText.trim());
+            if (matchedIds.isEmpty()) {
+                return List.of();
+            }
+            spec = spec.and((root, query, cb) -> root.get("id").in(matchedIds));
+        }
+
+        return articleRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "id"));
     }
 
     @Transactional(readOnly = true)
@@ -83,6 +97,7 @@ public class ArticleService {
         }
 
         String storedName = fileStorageService.store(file);
+        String extractedText = pdfTextExtractorService.extract(fileStorageService.resolve(storedName));
         try {
             Article article = Article.create(owner,
                     form.getTitle(),
@@ -92,6 +107,7 @@ public class ArticleService {
                     FileUtil.originalName(file.getOriginalFilename()),
                     storedName,
                     file.getSize());
+            article.setContentText(extractedText);
             return articleRepository.save(article);
         } catch (RuntimeException e) {
             // запись в БД не состоялась — убираем уже сохранённый файл

@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,4 +32,16 @@ public interface ArticleRepository
     @Override
     @EntityGraph(attributePaths = "owner")
     List<Article> findAll(Specification<Article> spec, Sort sort);
+
+    /**
+     * Идентификаторы статей, чей полный текст совпадает с запросом.
+     * Полнотекстовый поиск средствами PostgreSQL (russian-конфигурация).
+     */
+    @Query(value = """
+            SELECT a.id
+            FROM articles a
+            WHERE to_tsvector('russian', coalesce(a.content_text, ''))
+                  @@ plainto_tsquery('russian', :q)
+            """, nativeQuery = true)
+    List<Long> findIdsByFullText(@Param("q") String query);
 }

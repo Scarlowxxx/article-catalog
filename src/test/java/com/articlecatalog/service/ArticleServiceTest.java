@@ -48,7 +48,7 @@ class ArticleServiceTest {
     @BeforeEach
     void setUp() {
         articleService = new ArticleService(articleRepository, userRepository,
-                new ArticleAccessService(), fileStorageService);
+                new ArticleAccessService(), fileStorageService, new PdfTextExtractorService());
 
         owner = principal(1L, Role.USER);
         stranger = principal(2L, Role.USER);
