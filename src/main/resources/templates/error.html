@@ -12,8 +12,14 @@
             <h2 style="margin-top:10px" th:text="${error} ?: 'Ошибка'">Ошибка</h2>
             <p class="muted" style="margin-top:12px" th:text="${message} ?: 'Произошла непредвиденная ошибка'">Описание</p>
             <div class="form-actions" style="justify-content:center">
-                <a class="btn btn--primary" th:href="@{/articles}">К каталогу</a>
-                <a class="btn" th:href="@{/login}">На страницу входа</a>
+                <th:block th:if="${currentUser != null}">
+                    <a class="btn btn--primary" th:href="@{/articles}">К каталогу</a>
+                    <a class="btn" th:href="@{/articles/new}">Загрузить статью</a>
+                </th:block>
+                <th:block th:if="${currentUser == null}">
+                    <a class="btn btn--primary" th:href="@{/login}">На страницу входа</a>
+                    <a class="btn" th:href="@{/register}">Регистрация</a>
+                </th:block>
             </div>
         </section>
     </main>

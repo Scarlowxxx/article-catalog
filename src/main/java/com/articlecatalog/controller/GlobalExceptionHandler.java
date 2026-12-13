@@ -16,6 +16,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.articlecatalog.exception.UserNotFoundException;
+import com.articlecatalog.security.AppUserPrincipal;
+import com.articlecatalog.security.SecurityUtils;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -86,6 +88,12 @@ public class GlobalExceptionHandler {
         model.addAttribute("status", status.value());
         model.addAttribute("error", title);
         model.addAttribute("message", message);
+
+        // @ModelAttribute из CurrentUserAdvice сюда не попадает — добавляем вручную
+        AppUserPrincipal principal = SecurityUtils.currentUser();
+        if (principal != null) {
+            model.addAttribute("currentUser", principal);
+        }
         return "error";
     }
 }

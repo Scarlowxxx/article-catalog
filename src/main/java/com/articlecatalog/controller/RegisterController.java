@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.articlecatalog.security.SecurityUtils;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class RegisterController {
@@ -22,7 +24,10 @@ public class RegisterController {
     }
 
     @GetMapping("/register")
-    public String registerPage(Model model) {
+    public String registerPage(Authentication authentication, Model model) {
+        if (SecurityUtils.isAuthenticated(authentication)) {
+            return "redirect:/articles";
+        }
         if (!model.containsAttribute("registerForm")) {
             model.addAttribute("registerForm", new RegisterForm());
         }
