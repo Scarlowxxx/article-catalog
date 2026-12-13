@@ -3,6 +3,9 @@ package com.articlecatalog.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "articles")
@@ -46,6 +49,13 @@ public class Article {
 
     @Column(name = "content_text")
     private String contentText;
+
+    /** Пользователи, которым владелец открыл доступ к приватной статье. */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "article_shares",
+            joinColumns = @JoinColumn(name = "article_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private Set<User> sharedWith = new LinkedHashSet<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -136,6 +146,31 @@ public class Article {
         return userId != null && userId.equals(getOwnerId());
     }
 
+    public Set<User> getSharedWith() {
+        return Collections.unmodifiableSet(sharedWith);
+    }
+
+    public boolean isSharedWith(Long userId) {
+        return userId != null && sharedWith.stream().anyMatch(u -> userId.equals(u.getId()));
+    }
+
+    /** Открыть доступ пользователю. Владельцу доступ открывать не нужно. */
+    public void shareWith(User user) {
+        if (user == null || user.getId() == null) {
+            throw new IllegalArgumentException("Не указан пользователь для открытия доступа");
+        }
+        if (isOwnedBy(user.getId())) {
+            throw new IllegalArgumentException("Владелец уже имеет полный доступ к статье");
+        }
+        sharedWith.add(user);
+    }
+
+    public void revokeShare(Long userId) {
+        if (userId != null) {
+            sharedWith.removeIf(u -> userId.equals(u.getId()));
+        }
+    }
+    
     public Long getId() {
         return id;
     }

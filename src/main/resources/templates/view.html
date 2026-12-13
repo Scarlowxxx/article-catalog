@@ -10,7 +10,10 @@
 
     <div class="card shadow-sm mt-3">
         <div class="card-body p-4">
-            <h1 class="h4 mb-1" th:text="${article.title}">Название</h1>
+            <h1 class="h4 mb-1">
+                <span th:text="${article.title}">Название</span>
+                <span class="badge bg-secondary align-middle" th:unless="${article.isPublic()}">приватная</span>
+            </h1>
             <div class="text-muted mb-3" th:text="${article.authors}">Авторы</div>
 
             <dl class="row mb-0">
@@ -45,6 +48,51 @@
                     </form>
                 </span>
             </div>
+        </div>
+    </div>
+
+    <!-- Управление доступом: только владельцу и администратору -->
+    <div class="card shadow-sm mt-3" th:if="${canManageAccess}">
+        <div class="card-body p-4">
+            <h2 class="h6 mb-3">Доступ к статье</h2>
+
+            <form th:action="@{/articles/{id}/visibility(id=${article.id})}" method="post"
+                  class="d-flex gap-2 align-items-center mb-3">
+                <select class="form-select form-select-sm" name="isPublic" style="max-width: 320px;">
+                    <option value="true" th:selected="${article.isPublic()}">Публичная — видна всем</option>
+                    <option value="false" th:selected="${!article.isPublic()}">Приватная — только по приглашению</option>
+                </select>
+                <button class="btn btn-sm btn-primary" type="submit">Сохранить</button>
+            </form>
+
+            <hr>
+            <h3 class="h6">Персональный доступ</h3>
+            <p class="text-muted small">
+                Пригодится для приватной статьи: перечисленные пользователи смогут её просматривать и скачивать,
+                но не редактировать и не удалять.
+            </p>
+
+            <p class="text-muted mb-2" th:if="${article.sharedWith.isEmpty()}">
+                Доступ пока никому не открыт.
+            </p>
+
+            <ul class="list-group mb-3" th:unless="${article.sharedWith.isEmpty()}">
+                <li class="list-group-item d-flex justify-content-between align-items-center"
+                    th:each="u : ${article.sharedWith}">
+                    <span th:text="${u.login}">login</span>
+                    <form th:action="@{/articles/{id}/shares/{userId}/delete(id=${article.id}, userId=${u.id})}"
+                          method="post" class="m-0">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Отозвать</button>
+                    </form>
+                </li>
+            </ul>
+
+            <form th:action="@{/articles/{id}/shares(id=${article.id})}" method="post"
+                  class="d-flex gap-2 align-items-center">
+                <input class="form-control form-control-sm" name="login" style="max-width: 260px;"
+                       placeholder="логин пользователя" required>
+                <button class="btn btn-sm btn-outline-primary" type="submit">Открыть доступ</button>
+            </form>
         </div>
     </div>
 </div>

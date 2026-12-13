@@ -62,7 +62,10 @@
         </thead>
         <tbody>
         <tr th:each="article : ${articles}">
-            <td th:text="${article.title}"></td>
+            <td>
+                <span th:text="${article.title}"></span>
+                <span class="badge bg-secondary ms-1" th:unless="${article.isPublic()}">приватная</span>
+            </td>
             <td th:text="${article.authors}"></td>
             <td th:text="${article.publicationYear}"></td>
             <td th:text="${article.keywords}"></td>

@@ -15,6 +15,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.articlecatalog.exception.UserNotFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -72,6 +73,11 @@ public class GlobalExceptionHandler {
         log.error("Непредвиденная ошибка", e);
         return error(model, response, HttpStatus.INTERNAL_SERVER_ERROR,
                 "Внутренняя ошибка", "Не удалось выполнить операцию. Попробуйте ещё раз.");
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public String handleUserNotFound(UserNotFoundException e, Model model, HttpServletResponse response) {
+        return error(model, response, HttpStatus.NOT_FOUND, "Пользователь не найден", e.getMessage());
     }
 
     private String error(Model model, HttpServletResponse response,

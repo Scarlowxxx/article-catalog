@@ -19,6 +19,7 @@ import com.articlecatalog.dto.ArticleSearchCriteria;
 import com.articlecatalog.dto.ArticleSearchForm;
 import com.articlecatalog.repository.ArticleSpecifications;
 import org.springframework.data.domain.Sort;
+import com.articlecatalog.exception.UserNotFoundException;
 
 import java.util.List;
 
@@ -130,5 +131,29 @@ public class ArticleService {
         articleRepository.delete(article);
         articleRepository.flush();               // если БД откажет — файл останется целым
         fileStorageService.delete(article.getStoredFileName());
+    }
+
+    /** Переключение режима «публичная / приватная». */
+    @Transactional
+    public void changeVisibility(Long id, boolean isPublic, AppUserPrincipal principal) {
+        Article article = getForEdit(id, principal);
+        article.setPublic(isPublic);
+    }
+
+    /** Открыть доступ пользователю по логину (п. 11.1, пункт 9). */
+    @Transactional
+    public void shareWith(Long id, String login, AppUserPrincipal principal) {
+        Article article = getForEdit(id, principal);
+        String normalized = User.normalizeLogin(login);
+        User target = userRepository.findByLogin(normalized)
+                .orElseThrow(() -> new UserNotFoundException(normalized));
+        article.shareWith(target);
+    }
+
+    /** Отозвать доступ. */
+    @Transactional
+    public void revokeShare(Long id, Long userId, AppUserPrincipal principal) {
+        Article article = getForEdit(id, principal);
+        article.revokeShare(userId);
     }
 }

@@ -139,4 +139,36 @@ class ArticleServiceTest {
         verify(articleRepository).delete(article);
         verify(fileStorageService).delete("stored-file.pdf");
     }
+
+    @Test
+    @DisplayName("Владелец может открыть доступ другому пользователю")
+    void ownerCanShareArticle() {
+        stubArticleLookup();
+        User guest = User.create("guest", "$2a$10$fakehash", Role.USER);
+        ReflectionTestUtils.setField(guest, "id", 2L);
+        when(userRepository.findByLogin("guest")).thenReturn(Optional.of(guest));
+
+        articleService.shareWith(ARTICLE_ID, "guest", owner);
+
+        assertThat(article.isSharedWith(2L)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Нельзя открыть доступ владельцу — у него он уже есть")
+    void cannotShareWithOwner() {
+        stubArticleLookup();
+        when(userRepository.findByLogin("owner")).thenReturn(Optional.of(article.getOwner()));
+
+        assertThatThrownBy(() -> articleService.shareWith(ARTICLE_ID, "owner", owner))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("Чужую статью нельзя расшаривать")
+    void strangerCannotShareForeignArticle() {
+        stubArticleLookup();
+
+        assertThatThrownBy(() -> articleService.shareWith(ARTICLE_ID, "guest", stranger))
+                .isInstanceOf(AccessDeniedException.class);
+    }
 }

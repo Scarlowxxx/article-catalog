@@ -71,4 +71,33 @@ class ArticleAccessServiceTest {
         assertThat(accessService.canModify(a, principal(2L, Role.USER))).isFalse();
         assertThat(accessService.canModify(a, null)).isFalse();
     }
+
+    @Test
+    @DisplayName("Расшаренный пользователь видит приватную статью, но не может её менять")
+    void sharedUserCanViewButNotModifyPrivateArticle() {
+        AppUserPrincipal owner = principal(1L, Role.USER);
+        Article a = article(owner, false);
+
+        User guest = User.create("guest", "$2a$10$fakehash", Role.USER);
+        ReflectionTestUtils.setField(guest, "id", 2L);
+        a.shareWith(guest);
+
+        AppUserPrincipal guestPrincipal = principal(2L, Role.USER);
+        assertThat(accessService.canView(a, guestPrincipal)).isTrue();
+        assertThat(accessService.canModify(a, guestPrincipal)).isFalse();
+    }
+
+    @Test
+    @DisplayName("После отзыва доступа приватная статья снова недоступна")
+    void revokedUserLosesAccess() {
+        AppUserPrincipal owner = principal(1L, Role.USER);
+        Article a = article(owner, false);
+
+        User guest = User.create("guest", "$2a$10$fakehash", Role.USER);
+        ReflectionTestUtils.setField(guest, "id", 2L);
+        a.shareWith(guest);
+        a.revokeShare(2L);
+
+        assertThat(accessService.canView(a, principal(2L, Role.USER))).isFalse();
+    }
 }

@@ -10,7 +10,10 @@ import jakarta.persistence.criteria.Root;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Subquery;
 
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,6 +36,10 @@ class ArticleSpecificationsTest {
     private Expression<String> lowerTitle;
     private Expression<String> lowerAuthors;
     private Expression<String> lowerKeywords;
+
+    private Subquery<Long> subquery;
+    private Root<Article> shareRoot;
+    private Join<Article, Object> shareJoin;
 
     @BeforeEach
     void setUp() {
@@ -63,6 +70,14 @@ class ArticleSpecificationsTest {
         when(cb.lower(titlePath)).thenReturn(lowerTitle);
         when(cb.lower(authorsPath)).thenReturn(lowerAuthors);
         when(cb.lower(keywordsPath)).thenReturn(lowerKeywords);
+
+        subquery = mock(Subquery.class);
+        shareRoot = mock(Root.class);
+        shareJoin = mock(Join.class);
+
+        doReturn(subquery).when(query).subquery(Long.class);
+        doReturn(shareRoot).when(subquery).from(Article.class);
+        doReturn(shareJoin).when(shareRoot).join("sharedWith");
     }
 
     private ArticleSearchCriteria criteria(String title, String authors, String keywords, Integer year) {
@@ -114,5 +129,16 @@ class ArticleSpecificationsTest {
         ArticleSpecifications.search(criteria).toPredicate(root, query, cb);
         verify(cb).isTrue(publicPath);
         verify(cb).equal(ownerIdPath, 7L);
+    }
+
+    @Test
+    @DisplayName("В выдачу попадают и расшаренные пользователю статьи")
+    void shouldIncludeSharedArticles() {
+        ArticleSearchCriteria criteria = new ArticleSearchCriteria(null, null, null, null, 7L, false);
+        ArticleSpecifications.search(criteria).toPredicate(root, query, cb);
+
+        verify(query).subquery(Long.class);
+        verify(shareRoot).join("sharedWith");
+        verify(cb).exists(subquery);
     }
 }

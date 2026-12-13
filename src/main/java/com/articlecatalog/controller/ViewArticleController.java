@@ -23,8 +23,10 @@ public class ViewArticleController {
                        @AuthenticationPrincipal AppUserPrincipal principal,
                        Model model) {
         Article article = articleService.getForView(id, principal);
+        boolean owner = article.isOwnedBy(principal.getId());
         model.addAttribute("article", article);
-        model.addAttribute("isOwner", article.isOwnedBy(principal.getId()));
+        model.addAttribute("isOwner", owner);
+        model.addAttribute("canManageAccess", owner || principal.isAdmin());
         return "view";
     }
 }

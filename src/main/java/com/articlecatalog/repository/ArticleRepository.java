@@ -18,7 +18,8 @@ public interface ArticleRepository
     @EntityGraph(attributePaths = "owner")
     List<Article> findAllByOrderByIdDesc();
 
-    @EntityGraph(attributePaths = "owner")
+    /** Владелец и список доступов подгружаются сразу — они нужны на странице статьи. */
+    @EntityGraph(attributePaths = {"owner", "sharedWith"})
     Optional<Article> findWithOwnerById(Long id);
 
     @EntityGraph(attributePaths = "owner")
@@ -26,10 +27,6 @@ public interface ArticleRepository
 
     long countByOwner_Id(Long ownerId);
 
-    /**
-     * Поиск по спецификации. Владелец подгружается тем же запросом —
-     * иначе при open-in-view=false шаблон не сможет вывести логин владельца.
-     */
     @Override
     @EntityGraph(attributePaths = "owner")
     List<Article> findAll(Specification<Article> spec, Sort sort);

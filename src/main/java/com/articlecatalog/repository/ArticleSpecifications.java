@@ -4,7 +4,10 @@ import com.articlecatalog.dto.ArticleSearchCriteria;
 import com.articlecatalog.model.Article;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
@@ -25,11 +28,22 @@ public final class ArticleSpecifications {
 
             List<Predicate> predicates = new ArrayList<>();
 
-            // Права доступа: публичные + свои; администратор видит всё.
             if (!criteria.viewerIsAdmin()) {
+                // статья расшарена текущему пользователю?
+                Subquery<Long> shared = query.subquery(Long.class);
+                Root<Article> sharedArticle = shared.from(Article.class);
+                Join<Article, Object> sharedUser = sharedArticle.join("sharedWith");
+                shared.select(sharedArticle.get("id"));
+                shared.where(cb.and(
+                        cb.equal(sharedArticle.get("id"), root.get("id")),
+                        cb.equal(sharedUser.get("id"), criteria.viewerId())
+                ));
+
+                // публичная ИЛИ своя ИЛИ расшаренная
                 predicates.add(cb.or(
                         cb.isTrue(root.get("isPublic")),
-                        cb.equal(root.get("owner").get("id"), criteria.viewerId())
+                        cb.equal(root.get("owner").get("id"), criteria.viewerId()),
+                        cb.exists(shared)
                 ));
             }
 
