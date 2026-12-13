@@ -8,4 +8,7 @@ public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(String login) {
         super("Пользователь с логином «" + login + "» не найден");
     }
+    public UserNotFoundException(Long id) {
+        super("Пользователь с идентификатором " + id + " не найден");
+    }
 }

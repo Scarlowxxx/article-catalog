@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Пользователи')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<div class="container">
+    <a th:href="@{/admin}" class="text-decoration-none">&larr; Админ-панель</a>
+    <h1 class="h4 mt-2 mb-3">Пользователи</h1>
+
+    <table class="table table-striped bg-white align-middle">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Логин</th>
+            <th>Статей</th>
+            <th>Регистрация</th>
+            <th>Статус</th>
+            <th>Роль</th>
+            <th class="text-end">Действие</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+            <td th:text="${row.user.id}"></td>
+            <td>
+                <span th:text="${row.user.login}"></span>
+                <span class="badge bg-info text-dark ms-1" th:if="${row.user.id == currentUser.id}">это вы</span>
+            </td>
+            <td th:text="${row.articleCount}"></td>
+            <td th:text="${#strings.substring(row.user.createdAt.toString(), 0, 10)}"></td>
+            <td>
+                <span class="badge bg-success" th:if="${row.user.enabled}">активен</span>
+                <span class="badge bg-danger" th:unless="${row.user.enabled}">заблокирован</span>
+            </td>
+            <td>
+                <form th:action="@{/admin/users/{id}/role(id=${row.user.id})}" method="post"
+                      class="d-flex gap-1 m-0">
+                    <select class="form-select form-select-sm" name="role" style="width: 110px;"
+                            th:disabled="${row.user.id == currentUser.id}">
+                        <option value="USER" th:selected="${row.user.role.name() == 'USER'}">USER</option>
+                        <option value="ADMIN" th:selected="${row.user.role.name() == 'ADMIN'}">ADMIN</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit"
+                            th:disabled="${row.user.id == currentUser.id}">OK</button>
+                </form>
+            </td>
+            <td class="text-end">
+                <form th:action="@{/admin/users/{id}/enabled(id=${row.user.id})}" method="post" class="m-0">
+                    <input type="hidden" name="enabled" th:value="${!row.user.enabled}">
+                    <button class="btn btn-sm" type="submit"
+                            th:disabled="${row.user.id == currentUser.id}"
+                            th:classappend="${row.user.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                            th:text="${row.user.enabled} ? 'Заблокировать' : 'Разблокировать'"></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

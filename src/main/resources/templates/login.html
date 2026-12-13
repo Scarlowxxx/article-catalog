@@ -20,6 +20,9 @@
             <div th:if="${param.logout}" class="alert alert-success py-2">
                 Вы вышли из системы
             </div>
+            <div th:if="${param.sessionChanged}" class="alert alert-warning py-2">
+                Данные учётной записи изменились или аккаунт заблокирован. Войдите заново.
+            </div>
             <div th:if="${successMessage}" class="alert alert-success py-2" th:text="${successMessage}"></div>
 
             <form th:action="@{/login}" method="post">

@@ -44,4 +44,12 @@ public interface ArticleRepository
                   @@ plainto_tsquery('russian', :q)
             """, nativeQuery = true)
     List<Long> findIdsByFullText(@Param("q") String query);
+
+    /** Количество статей заданного режима видимости. */
+    @Query("select count(a) from Article a where a.isPublic = :isPublic")
+    long countByVisibility(@Param("isPublic") boolean isPublic);
+
+    /** Сколько статей у каждого владельца: [ownerId, count]. Одним запросом, без N+1. */
+    @Query("select a.owner.id, count(a) from Article a group by a.owner.id")
+    List<Object[]> countGroupedByOwner();
 }

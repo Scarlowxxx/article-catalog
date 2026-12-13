@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Все статьи')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<div class="container">
+    <a th:href="@{/admin}" class="text-decoration-none">&larr; Админ-панель</a>
+    <h1 class="h4 mt-2 mb-3">Все статьи каталога</h1>
+
+    <div class="alert alert-info" th:if="${#lists.isEmpty(articles)}">Статей пока нет.</div>
+
+    <table class="table table-striped bg-white align-middle" th:unless="${#lists.isEmpty(articles)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Год</th>
+            <th>Владелец</th>
+            <th>Режим</th>
+            <th class="text-end">Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="article : ${articles}">
+            <td th:text="${article.id}"></td>
+            <td th:text="${article.title}"></td>
+            <td th:text="${article.publicationYear}"></td>
+            <td th:text="${article.owner.login}"></td>
+            <td>
+                <span class="badge bg-success" th:if="${article.isPublic()}">публичная</span>
+                <span class="badge bg-secondary" th:unless="${article.isPublic()}">приватная</span>
+            </td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/articles/{id}(id=${article.id})}">Просмотр</a>
+                <a class="btn btn-sm btn-outline-warning" th:href="@{/articles/{id}/edit(id=${article.id})}">Редактировать</a>
+                <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Удалить статью и её PDF-файл?');">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Админ-панель')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/common :: navbar}"></nav>
+<div th:replace="~{fragments/common :: flash}"></div>
+
+<div class="container">
+    <h1 class="h4 mb-4">Админ-панель</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Пользователей</div>
+                <div class="h3 mb-0" th:text="${userCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Администраторов</div>
+                <div class="h3 mb-0" th:text="${adminCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Статей всего</div>
+                <div class="h3 mb-0" th:text="${articleCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Публичных / приватных</div>
+                <div class="h3 mb-0">
+                    <span th:text="${publicCount}">0</span> / <span th:text="${privateCount}">0</span>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" th:href="@{/admin/users}">Пользователи</a>
+        <a class="btn btn-outline-primary" th:href="@{/admin/articles}">Все статьи</a>
+        <a class="btn btn-outline-secondary" th:href="@{/articles}">К каталогу</a>
+    </div>
+</div>
+</body>
+</html>

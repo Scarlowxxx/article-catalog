@@ -1,5 +1,7 @@
 package com.articlecatalog.config;
 
+import com.articlecatalog.repository.UserRepository;
+import com.articlecatalog.security.ActiveUserFilter;
 import com.articlecatalog.service.UserService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -7,17 +9,21 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final UserService userService;
+    private final UserRepository userRepository;
     private final String rememberMeKey;
 
     public SecurityConfig(UserService userService,
+                          UserRepository userRepository,
                           @Value("${app.remember-me-key}") String rememberMeKey) {
         this.userService = userService;
+        this.userRepository = userRepository;
         this.rememberMeKey = rememberMeKey;
     }
 
@@ -51,7 +57,10 @@ public class SecurityConfig {
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("ARTICLE_SESSION", "remember-me")
-                );
+                )
+                // проверка активности аккаунта — до проверки прав доступа
+                .addFilterBefore(new ActiveUserFilter(userRepository), AuthorizationFilter.class);
+
         return http.build();
     }
 }
