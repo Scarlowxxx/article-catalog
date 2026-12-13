@@ -8,7 +8,44 @@
 <div class="container">
     <h1 class="h4 mb-3">Каталог статей</h1>
 
-    <div class="alert alert-info" th:if="${#lists.isEmpty(articles)}">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/articles/search}" th:object="${searchForm}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label" for="title">Название</label>
+                    <input class="form-control" th:field="*{title}" placeholder="часть названия">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="authors">Авторы</label>
+                    <input class="form-control" th:field="*{authors}" placeholder="фамилия автора">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="keywords">Ключевые слова</label>
+                    <input class="form-control" th:field="*{keywords}" placeholder="часть ключевого слова">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="publicationYear">Год</label>
+                    <input class="form-control" type="number" th:field="*{publicationYear}" placeholder="2024">
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">Найти</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/articles}">Сбросить</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted" th:if="${searchActive}">
+        Результаты поиска: <strong th:text="${#lists.size(articles)}">0</strong>
+    </p>
+    <p class="text-muted" th:unless="${searchActive}">
+        Всего статей: <strong th:text="${#lists.size(articles)}">0</strong>
+    </p>
+
+    <div class="alert alert-info" th:if="${#lists.isEmpty(articles) and searchActive}">
+        По заданным условиям ничего не найдено. Попробуйте смягчить фильтры.
+    </div>
+    <div class="alert alert-info" th:if="${#lists.isEmpty(articles) and !searchActive}">
         Статей пока нет. Нажмите «Загрузить статью», чтобы добавить первую.
     </div>
 

@@ -1,10 +1,13 @@
 package com.articlecatalog.service;
 
 import com.articlecatalog.dto.ArticleForm;
+import com.articlecatalog.dto.ArticleSearchCriteria;
+import com.articlecatalog.dto.ArticleSearchForm;
 import com.articlecatalog.exception.ArticleNotFoundException;
 import com.articlecatalog.model.Article;
 import com.articlecatalog.model.User;
 import com.articlecatalog.repository.ArticleRepository;
+import com.articlecatalog.repository.ArticleSpecifications;
 import com.articlecatalog.repository.UserRepository;
 import com.articlecatalog.security.AppUserPrincipal;
 import com.articlecatalog.util.FileUtil;
@@ -12,6 +15,10 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import com.articlecatalog.dto.ArticleSearchCriteria;
+import com.articlecatalog.dto.ArticleSearchForm;
+import com.articlecatalog.repository.ArticleSpecifications;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -33,11 +40,26 @@ public class ArticleService {
         this.fileStorageService = fileStorageService;
     }
 
+        /** Каталог без фильтров — тот же поиск, но с пустыми условиями. */
     @Transactional(readOnly = true)
     public List<Article> listAvailable(AppUserPrincipal user) {
-        return articleRepository.findAllByOrderByIdDesc().stream()
-                .filter(article -> accessService.canView(article, user))
-                .toList();
+        return search(new ArticleSearchForm(), user);
+    }
+
+    /** Поиск по названию, авторам, ключевым словам и году (п. 3.6 ТЗ). */
+    @Transactional(readOnly = true)
+    public List<Article> search(ArticleSearchForm form, AppUserPrincipal user) {
+        ArticleSearchCriteria criteria = new ArticleSearchCriteria(
+                form.getTitle(),
+                form.getAuthors(),
+                form.getKeywords(),
+                form.getPublicationYear(),
+                user == null ? null : user.getId(),
+                user != null && user.isAdmin());
+
+        return articleRepository.findAll(
+                ArticleSpecifications.search(criteria),
+                Sort.by(Sort.Direction.DESC, "id"));
     }
 
     @Transactional(readOnly = true)

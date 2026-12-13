@@ -1,5 +1,6 @@
 package com.articlecatalog.controller;
 
+import com.articlecatalog.dto.ArticleSearchForm;
 import com.articlecatalog.security.AppUserPrincipal;
 import com.articlecatalog.service.ArticleService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,6 +26,8 @@ public class ListArticlesController {
     public String list(Model model, @AuthenticationPrincipal AppUserPrincipal principal) {
         model.addAttribute("articles", articleService.listAvailable(principal));
         model.addAttribute("currentUserId", principal.getId());
+        model.addAttribute("searchForm", new ArticleSearchForm());
+        model.addAttribute("searchActive", false);
         return "articles";
     }
 }
