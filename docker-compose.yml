@@ -4,18 +4,46 @@ services:
     container_name: articlecatalog-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: articles_db
-      POSTGRES_USER: articles_user
-      POSTGRES_PASSWORD: articles_pass
+      POSTGRES_DB: ${DB_NAME:-articles_db}
+      POSTGRES_USER: ${DB_USER:-articles_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-articles_pass}
+      TZ: ${TZ:-Europe/Moscow}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U articles_user -d articles_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-articles_user} -d ${DB_NAME:-articles_db}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    container_name: articlecatalog-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres          # внутри сети compose обращение по имени сервиса
+      DB_PORT: 5432              # внутренний порт контейнера, не проброшенный
+      DB_NAME: ${DB_NAME:-articles_db}
+      DB_USER: ${DB_USER:-articles_user}
+      DB_PASSWORD: ${DB_PASSWORD:-articles_pass}
+      APP_UPLOAD_DIR: /app/uploads
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      REMEMBER_ME_KEY: ${REMEMBER_ME_KEY:-article-catalog-remember-me-key}
+      DEMO_ENABLED: ${DEMO_ENABLED:-true}
+      SPRING_JPA_SHOW_SQL: "false"
+      SPRING_THYMELEAF_CACHE: "true"
+      TZ: ${TZ:-Europe/Moscow}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/uploads
+
 volumes:
   pgdata:
+  uploads:

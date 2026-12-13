@@ -79,4 +79,16 @@ public class FileStorageService {
             log.warn("Не удалось удалить файл при откате: {}", storedFileName, e);
         }
     }
+
+    /** Сохраняет готовый массив байтов как PDF под уникальным именем. */
+    public String storeBytes(byte[] content) {
+        String storedName = FileUtil.generateStoredName();
+        Path target = resolve(storedName);
+        try {
+            Files.write(target, content);
+        } catch (IOException e) {
+            throw new FileStorageException("Не удалось сохранить PDF-файл на сервере", e);
+        }
+        return storedName;
+    }
 }
